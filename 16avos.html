@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>16avos de Final - Mundial 2026</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .skip-link { position: absolute; top: -40px; left: 0; background:#000; color:#fff; padding:8px 12px; z-index:1000; }
+    .skip-link:focus { top: 0; }
+    a:focus-visible, button:focus-visible, input:focus-visible, .bracket-simulate-btn:focus-visible { outline: 3px solid #ffd700; outline-offset: 2px; }
+  </style>
+  
+</head>
+<body class="menu-body">
+  <a href="#main" class="skip-link">Saltar al contenido principal</a>
+  <header>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark px-4" role="navigation" aria-label="Navegación principal">
+      <a class="navbar-brand fw-bold text-warning" href="index.html">FIFA</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Alternar navegación">
+        <span class="navbar-toggler-icon" aria-hidden="true"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto me-3">
+          <li class="nav-item"><a class="nav-link" href="index.html">INICIO</a></li>
+          <li class="nav-item"><a class="nav-link" href="equipos.html">EQUIPOS</a></li>
+          <li class="nav-item"><a class="nav-link" href="estadios.html">ESTADIOS</a></li>
+          <li class="nav-item"><a class="nav-link" href="menu.html">MENÚ</a></li>
+        </ul>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main" class="sim-container" tabindex="-1">
+    <div class="sim-hero">
+      <div class="header-info">
+        <h1 style="background: linear-gradient(135deg, #ffd700, #ffed4e); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; text-shadow: 0 4px 20px rgba(255,215,0,0.4); font-size: 2.5rem; margin-bottom: 15px;">🏆 BRACKET ELIMINATORIO - MUNDIAL 2026</h1>
+        <p style="font-size: 1.1rem; color: #ccc; text-shadow: 0 2px 8px rgba(0,0,0,0.8);">32 equipos clasificados compiten por la gloria. ¡Sigue cada fase hasta coronar al campeón!</p>
+      </div>
+    </div>
+
+    <div class="controls-section">
+      <div class="d-flex gap-2">
+        <a href="clasificados.html" class="btn btn-secondary">← Volver a Clasificados</a>
+        <button id="regenerateBracketBtn" class="btn btn-warning">🔄 Regenerar Llaves</button>
+      </div>
+      <div class="d-flex gap-2 align-items-center">
+        <button id="zoomOutBtn" class="btn btn-outline-secondary btn-sm">🔍-</button>
+        <button id="zoomResetBtn" class="btn btn-outline-secondary btn-sm">100%</button>
+        <button id="zoomInBtn" class="btn btn-outline-secondary btn-sm">🔍+</button>
+        <span style="border-left:2px solid #555;height:30px;margin:0 10px;"></span>
+        <button id="simulateAllBtn" class="btn btn-primary px-4">⚡ Simular Todos</button>
+        <button id="nextPhaseBtn" class="btn btn-success px-4">Siguiente →</button>
+      </div>
+    </div>
+
+    <div id="bracketContainer" class="bracket-container" style="overflow-x: auto; overflow-y: visible; width: 100%; position: relative;" role="region" aria-label="Llaves del torneo">
+      <div class="rounds-container">
+       
+
+       
+      </div>
+    </div>
+    <section id="qualifiedContainer" role="status" aria-live="polite" aria-atomic="true"></section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-links">
+      <a href="#">Política de Privacidad</a>
+      <a href="#">Términos de Servicio</a>
+      <a href="#">Configuración de Cookies</a>
+    </div>
+    <p>&copy; 2025 - Todos los derechos reservados.</p>
+  </footer>
+
+  <script>
+    (function(){
+      const bracketContainer = document.getElementById('bracketContainer');
+      const qualifiedContainer = document.getElementById('qualifiedContainer');
+      const simulateAllBtn = document.getElementById('simulateAllBtn');
+      const nextPhaseBtn = document.getElementById('nextPhaseBtn');
+      const regenerateBracketBtn = document.getElementById('regenerateBracketBtn');
+      const zoomInBtn = document.getElementById('zoomInBtn');
+      const zoomOutBtn = document.getElementById('zoomOutBtn');
+      const zoomResetBtn = document.getElementById('zoomResetBtn');
+      let qualified = [];
+      let matches = [];
+      let roundMatches = {
+        r8: [],
+        r4: [],
+        r2: [],
+        final: null
+      };
+      let currentZoom = 1;
+
+     
+      function loadQualified(){
+        const stored = localStorage.getItem('worldcup2026_qualified');
+        if (!stored){
+          alert('No se encontraron equipos clasificados. Redirigiendo...');
+          window.location.href = 'clasificados.html';
+          return null;
+        }
+        return JSON.parse(stored);
+      }
+
+     
+      function shuffleArray(array){
+        const arr = [...array];
+        for (let i = arr.length - 1; i > 0; i--){
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+      }
+
+  
+      function generateMatches(qualifiedTeams){
+
+        const shuffled = shuffleArray(qualifiedTeams);
+        
+        const matchesList = [];
+        
+      
+        for (let i = 0; i < shuffled.length; i += 2){
+          if (shuffled[i + 1]){
+            matchesList.push({
+              id: matchesList.length,
+              team1: shuffled[i].team,
+              team2: shuffled[i + 1].team,
+              group1: shuffled[i].group,
+              group2: shuffled[i + 1].group,
+              position1: shuffled[i].position,
+              position2: shuffled[i + 1].position,
+              score1: null,
+              score2: null,
+              winner: null
+            });
+          }
+        }
+        
+        return matchesList;
+      }
+
+     
+      function simulateMatch(){
+        const weights = [15, 25, 30, 20, 7, 3];
+        function randomGoals(){
+          const rand = Math.random() * 100;
+          let cumulative = 0;
+          for (let i = 0; i < weights.length; i++){
+            cumulative += weights[i];
+            if (rand < cumulative) return i;
+          }
+          return 0;
+        }
+        
+        let score1 = randomGoals();
+        let score2 = randomGoals();
+
+        while (score1 === score2){
+          score2 = randomGoals();
+        }
+        
+        return { score1, score2 };
+      }
+
+
+      function determineWinner(match){
+        if (match.score1 === null || match.score2 === null) return null;
+        return match.score1 > match.score2 ? match.team1 : match.team2;
+      }
+
+
+      function createNextRoundMatches(prevRound, roundKey) {
+        const newMatches = [];
+        for (let i = 0; i < prevRound.length; i += 2) {
+          const winner1 = determineWinner(prevRound[i]);
+          const winner2 = prevRound[i + 1] ? determineWinner(prevRound[i + 1]) : null;
+          newMatches.push({
+            id: newMatches.length,
+            team1: winner1,
+            team2: winner2,
+            score1: null,
+            score2: null,
+            winner: null
+          });
+        }
+        return newMatches;
+      }
+
+      function updateAllRounds() {
+        // Actualizar octavos solo si no existen o si los equipos cambiaron
+        if (!roundMatches.r8 || roundMatches.r8.length === 0) {
+          roundMatches.r8 = createNextRoundMatches(matches, 'r8');
+        } else {
+          // Actualizar solo los equipos, preservar scores si existen
+          const newR8 = createNextRoundMatches(matches, 'r8');
+          for (let i = 0; i < newR8.length; i++) {
+            if (!roundMatches.r8[i]) {
+              roundMatches.r8[i] = newR8[i];
+            } else {
+              // Solo actualizar equipos si cambiaron
+              if (roundMatches.r8[i].team1 !== newR8[i].team1 || roundMatches.r8[i].team2 !== newR8[i].team2) {
+                roundMatches.r8[i].team1 = newR8[i].team1;
+                roundMatches.r8[i].team2 = newR8[i].team2;
+                // Reset scores si los equipos cambiaron
+                roundMatches.r8[i].score1 = null;
+                roundMatches.r8[i].score2 = null;
+                roundMatches.r8[i].winner = null;
+              }
+            }
+          }
+        }
+        
+        // Actualizar cuartos
+        if (!roundMatches.r4 || roundMatches.r4.length === 0) {
+          roundMatches.r4 = createNextRoundMatches(roundMatches.r8, 'r4');
+        } else {
+          const newR4 = createNextRoundMatches(roundMatches.r8, 'r4');
+          for (let i = 0; i < newR4.length; i++) {
+            if (!roundMatches.r4[i]) {
+              roundMatches.r4[i] = newR4[i];
+            } else {
+              if (roundMatches.r4[i].team1 !== newR4[i].team1 || roundMatches.r4[i].team2 !== newR4[i].team2) {
+                roundMatches.r4[i].team1 = newR4[i].team1;
+                roundMatches.r4[i].team2 = newR4[i].team2;
+                roundMatches.r4[i].score1 = null;
+                roundMatches.r4[i].score2 = null;
+                roundMatches.r4[i].winner = null;
+              }
+            }
+          }
+        }
+        
+        // Actualizar semifinales
+        if (!roundMatches.r2 || roundMatches.r2.length === 0) {
+          roundMatches.r2 = createNextRoundMatches(roundMatches.r4, 'r2');
+        } else {
+          const newR2 = createNextRoundMatches(roundMatches.r4, 'r2');
+          for (let i = 0; i < newR2.length; i++) {
+            if (!roundMatches.r2[i]) {
+              roundMatches.r2[i] = newR2[i];
+            } else {
+              if (roundMatches.r2[i].team1 !== newR2[i].team1 || roundMatches.r2[i].team2 !== newR2[i].team2) {
+                roundMatches.r2[i].team1 = newR2[i].team1;
+                roundMatches.r2[i].team2 = newR2[i].team2;
+                roundMatches.r2[i].score1 = null;
+                roundMatches.r2[i].score2 = null;
+                roundMatches.r2[i].winner = null;
+              }
+            }
+          }
+        }
+        
+        // Actualizar final
+        if (roundMatches.r2.length === 2) {
+          const w1 = determineWinner(roundMatches.r2[0]);
+          const w2 = determineWinner(roundMatches.r2[1]);
+          
+          if (!roundMatches.final) {
+            roundMatches.final = {
+              team1: w1,
+              team2: w2,
+              score1: null,
+              score2: null,
+              winner: null
+            };
+          } else {
+            // Solo actualizar si los equipos cambiaron
+            if (roundMatches.final.team1 !== w1 || roundMatches.final.team2 !== w2) {
+              roundMatches.final.team1 = w1;
+              roundMatches.final.team2 = w2;
+              roundMatches.final.score1 = null;
+              roundMatches.final.score2 = null;
+              roundMatches.final.winner = null;
+            }
+          }
+        }
+      }
+
+      function buildMatchHTML(match, idx, roundKey, canSimulate = true) {
+        const hasScore = match.score1 !== null && match.score2 !== null;
+        const winner = determineWinner(match);
+        const bothTeams = match.team1 && match.team2;
+        
+        const ariaLabel = bothTeams ? `Partido: ${match.team1} vs ${match.team2}` : 'Partido pendiente';
+        let html = `<div class="bracket-match" role="group" aria-label="${ariaLabel}">`;
+        
+        const team1Class = winner === match.team1 ? 'winner' : '';
+        html += `<div class="bracket-team ${team1Class}">`;
+        html += `<span class="team-name">${match.team1 || 'Pendiente'}</span>`;
+        if (hasScore && bothTeams) {
+          html += `<span class="team-score">${match.score1}</span>`;
+        }
+        html += '</div>';
+        
+        const team2Class = winner === match.team2 ? 'winner' : '';
+        html += `<div class="bracket-team ${team2Class}">`;
+        html += `<span class="team-name">${match.team2 || 'Pendiente'}</span>`;
+        if (hasScore && bothTeams) {
+          html += `<span class="team-score">${match.score2}</span>`;
+        }
+        html += '</div>';
+        
+        if (!hasScore && bothTeams && canSimulate) {
+          html += '<div class="bracket-match-actions">';
+          const simAria = `Simular partido entre ${match.team1} y ${match.team2}`;
+          html += `<button class="bracket-simulate-btn" onclick="simulateRoundMatch('${roundKey}', ${idx})" aria-label="${simAria}">⚽ Simular</button>`;
+          html += '</div>';
+        }
+        
+        html += '</div>';
+        return html;
+      }
+
+      function renderBracket(){
+        updateAllRounds();
+        
+        let html = '<h2 class="jornada-title" style="margin-bottom:15px;">🏆 Llaves Eliminatorias - Mundial 2026</h2>';
+        html += '<div class="tournament-bracket">';
+        
+        // LADO IZQUIERDO
+        html += '<div class="bracket-side left">';
+        
+        // 16avos izquierda (primeros 8 partidos = 16 equipos)
+        html += '<div class="bracket-round bracket-round-r16">';
+        html += '<div class="round-badge">16AVOS DE FINAL</div>';
+        for (let i = 0; i < 8; i++) {
+          html += buildMatchHTML(matches[i], i, 'r16');
+        }
+        html += '</div>';
+        
+        // Octavos izquierda (primeros 4 partidos = 8 equipos ganadores)
+        html += '<div class="bracket-round bracket-round-r8">';
+        html += '<div class="round-badge">OCTAVOS DE FINAL</div>';
+        for (let i = 0; i < 4; i++) {
+          html += buildMatchHTML(roundMatches.r8[i], i, 'r8');
+        }
+        html += '</div>';
+        
+        // Cuartos izquierda (primeros 2 partidos = 4 equipos ganadores)
+        html += '<div class="bracket-round bracket-round-r4">';
+        html += '<div class="round-badge">CUARTOS DE FINAL</div>';
+        for (let i = 0; i < 2; i++) {
+          html += buildMatchHTML(roundMatches.r4[i], i, 'r4');
+        }
+        html += '</div>';
+        
+        // Semifinal izquierda (1 partido = 2 equipos ganadores)
+        html += '<div class="bracket-round bracket-round-r2">';
+        html += '<div class="round-badge">SEMIFINAL</div>';
+        html += buildMatchHTML(roundMatches.r2[0], 0, 'r2');
+        html += '</div>';
+        
+        html += '</div>'; // fin lado izquierdo
+        
+        // CENTRO - FINAL
+        html += '<div class="bracket-center">';
+        if (roundMatches.final && roundMatches.final.team1 && roundMatches.final.team2) {
+          html += '<div class="bracket-final">';
+          html += '<div class="bracket-final-header">🏆 FINAL</div>';
+          html += buildMatchHTML(roundMatches.final, 0, 'final');
+          html += '</div>';
+          
+          const champion = determineWinner(roundMatches.final);
+          if (champion) {
+            html += '<div class="bracket-champion">';
+            html += '<div class="trophy">🏆</div>';
+            html += `<div class="champion-name">${champion}</div>`;
+            html += '<div style="color:#000;font-weight:600;margin-top:10px;">CAMPEÓN</div>';
+            html += '</div>';
+          }
+        } else {
+          html += '<div class="bracket-final">';
+          html += '<div class="bracket-final-header">🏆 FINAL</div>';
+          html += '<div style="padding:30px;text-align:center;color:#888;">Pendiente</div>';
+          html += '</div>';
+        }
+        html += '</div>';
+        
+        // LADO DERECHO
+        html += '<div class="bracket-side right">';
+        
+        // Semifinal derecha (1 partido = 2 equipos ganadores)
+        html += '<div class="bracket-round bracket-round-r2">';
+        html += '<div class="round-badge">SEMIFINAL</div>';
+        html += buildMatchHTML(roundMatches.r2[1], 1, 'r2');
+        html += '</div>';
+        
+        // Cuartos derecha (2 partidos = 4 equipos ganadores)
+        html += '<div class="bracket-round bracket-round-r4">';
+        html += '<div class="round-badge">CUARTOS DE FINAL</div>';
+        for (let i = 2; i < 4; i++) {
+          html += buildMatchHTML(roundMatches.r4[i], i, 'r4');
+        }
+        html += '</div>';
+        
+        // Octavos derecha (4 partidos = 8 equipos ganadores)
+        html += '<div class="bracket-round bracket-round-r8">';
+        html += '<div class="round-badge">OCTAVOS DE FINAL</div>';
+        for (let i = 4; i < 8; i++) {
+          html += buildMatchHTML(roundMatches.r8[i], i, 'r8');
+        }
+        html += '</div>';
+        
+        // 16avos derecha (8 partidos = 16 equipos)
+        html += '<div class="bracket-round bracket-round-r16">';
+        html += '<div class="round-badge">16AVOS DE FINAL</div>';
+        for (let i = 8; i < 16; i++) {
+          html += buildMatchHTML(matches[i], i, 'r16');
+        }
+        html += '</div>';
+        
+        html += '</div>'; // fin lado derecho
+        
+        html += '</div>'; // fin tournament-bracket
+        bracketContainer.innerHTML = html;
+        
+        renderQualified();
+      }
+
+      
+      function renderQualified(){
+        // Verificar si todos los 16avos están simulados
+        const all16avosSimulated = matches.every(m => m.score1 !== null && m.score2 !== null);
+        
+        if (!all16avosSimulated){
+          qualifiedContainer.innerHTML = '<div style="text-align:center;padding:20px;color:#888;"><p>⚽ Simula los 16avos de final para ver los clasificados a octavos</p></div>';
+          return;
+        }
+        
+        const winners = matches.map(m => determineWinner(m)).filter(Boolean);
+        
+        let html = '<div class="qualified-summary">';
+        html += `<div class="qualified-title">✅ Equipos Clasificados a Octavos de Final (${winners.length}/16)</div>`;
+        html += '<div class="qualified-grid">';
+        winners.forEach(team => {
+          html += `<div class="qualified-team">${team}</div>`;
+        });
+        html += '</div>';
+        html += '</div>';
+        
+        qualifiedContainer.innerHTML = html;
+      }
+
+      
+      window.simulateRoundMatch = function(roundKey, matchId) {
+        let match;
+        if (roundKey === 'r16') match = matches[matchId];
+        else if (roundKey === 'r8') match = roundMatches.r8[matchId];
+        else if (roundKey === 'r4') match = roundMatches.r4[matchId];
+        else if (roundKey === 'r2') match = roundMatches.r2[matchId];
+        else if (roundKey === 'final') match = roundMatches.final;
+        
+        if (!match || !match.team1 || !match.team2) return;
+        
+        const result = simulateMatch();
+        match.score1 = result.score1;
+        match.score2 = result.score2;
+        match.winner = determineWinner(match);
+        renderBracket();
+      };
+
+      window.simulateSingleMatch = function(matchId){
+        simulateRoundMatch('r16', matchId);
+      };
+
+      window.updateScore = function(matchId, field, value){
+        const numValue = parseInt(value);
+        if (isNaN(numValue) || numValue < 0 || numValue > 20){
+          alert('Por favor ingresa un número válido entre 0 y 20');
+          renderBracket();
+          return;
+        }
+        
+        matches[matchId][field] = numValue;
+        
+        
+        if (matches[matchId].score1 !== null && matches[matchId].score2 !== null){
+          if (matches[matchId].score1 === matches[matchId].score2){
+            alert('No puede haber empates en fase eliminatoria. Por favor ingresa un resultado diferente.');
+            matches[matchId][field] = null;
+            renderBracket();
+            return;
+          } else {
+            matches[matchId].winner = determineWinner(matches[matchId]);
+          }
+        }
+        
+        renderBracket();
+      };
+
+    
+      simulateAllBtn.addEventListener('click', ()=>{
+        // Simular r16
+        matches.forEach(match => {
+          if (match.score1 === null || match.score2 === null){
+            const result = simulateMatch();
+            match.score1 = result.score1;
+            match.score2 = result.score2;
+            match.winner = determineWinner(match);
+          }
+        });
+        
+        updateAllRounds();
+        
+        // Simular r8
+        roundMatches.r8.forEach(match => {
+          if (match.team1 && match.team2 && match.score1 === null){
+            const result = simulateMatch();
+            match.score1 = result.score1;
+            match.score2 = result.score2;
+            match.winner = determineWinner(match);
+          }
+        });
+        
+        updateAllRounds();
+        
+        // Simular r4
+        roundMatches.r4.forEach(match => {
+          if (match.team1 && match.team2 && match.score1 === null){
+            const result = simulateMatch();
+            match.score1 = result.score1;
+            match.score2 = result.score2;
+            match.winner = determineWinner(match);
+          }
+        });
+        
+        updateAllRounds();
+        
+        // Simular r2
+        roundMatches.r2.forEach(match => {
+          if (match.team1 && match.team2 && match.score1 === null){
+            const result = simulateMatch();
+            match.score1 = result.score1;
+            match.score2 = result.score2;
+            match.winner = determineWinner(match);
+          }
+        });
+        
+        updateAllRounds();
+        
+        // Simular final
+        if (roundMatches.final && roundMatches.final.team1 && roundMatches.final.team2 && roundMatches.final.score1 === null){
+          const result = simulateMatch();
+          roundMatches.final.score1 = result.score1;
+          roundMatches.final.score2 = result.score2;
+          roundMatches.final.winner = determineWinner(roundMatches.final);
+        }
+        
+        renderBracket();
+      });
+
+     
+      nextPhaseBtn.addEventListener('click', ()=>{
+        // Verificar si hay un campeón (la final está completa)
+        if (roundMatches.final && roundMatches.final.score1 !== null && roundMatches.final.score2 !== null) {
+          const champion = determineWinner(roundMatches.final);
+          
+          if (champion) {
+            // Guardar el campeón en localStorage
+            localStorage.setItem('worldcup2026_champion', JSON.stringify({
+              name: champion,
+              date: new Date().toISOString()
+            }));
+            
+            // Redirigir a la página del campeón
+            window.location.href = 'campeon.html';
+            return;
+          }
+        }
+        
+        // Si no hay campeón, verificar el progreso
+        const all16avosSimulated = matches.every(m => m.score1 !== null && m.score2 !== null);
+        const allOctavosSimulated = roundMatches.r8.every(m => m.score1 !== null && m.score2 !== null);
+        const allCuartosSimulated = roundMatches.r4.every(m => m.score1 !== null && m.score2 !== null);
+        const allSemifinalsSimulated = roundMatches.r2.every(m => m.score1 !== null && m.score2 !== null);
+        
+        if (!all16avosSimulated) {
+          alert('⚠️ Debes completar los 16avos de final primero.');
+          return;
+        }
+        
+        if (!allOctavosSimulated) {
+          alert('⚠️ Debes completar los octavos de final.');
+          return;
+        }
+        
+        if (!allCuartosSimulated) {
+          alert('⚠️ Debes completar los cuartos de final.');
+          return;
+        }
+        
+        if (!allSemifinalsSimulated) {
+          alert('⚠️ Debes completar las semifinales.');
+          return;
+        }
+        
+        if (!roundMatches.final || roundMatches.final.score1 === null) {
+          alert('⚠️ Debes completar la final para conocer al campeón.');
+          return;
+        }
+        
+        alert('✅ ¡Todas las fases completadas! Haz clic nuevamente para ver al campeón.');
+      });
+
+      
+      function validateMatches(savedMatches, qualifiedTeams){
+        // Verificar que los equipos en las llaves guardadas coincidan con los equipos clasificados
+        const qualifiedTeamNames = qualifiedTeams.map(t => t.team).sort();
+        const matchTeamNames = [];
+        
+        savedMatches.forEach(match => {
+          matchTeamNames.push(match.team1);
+          matchTeamNames.push(match.team2);
+        });
+        
+        matchTeamNames.sort();
+        
+        // Comparar si los equipos son los mismos
+        if (qualifiedTeamNames.length !== matchTeamNames.length) return false;
+        
+        for (let i = 0; i < qualifiedTeamNames.length; i++){
+          if (qualifiedTeamNames[i] !== matchTeamNames[i]) return false;
+        }
+        
+        return true;
+      }
+      
+      function regenerateBracket(){
+        if (confirm('¿Estás seguro de que quieres regenerar las llaves? Se perderán todos los resultados actuales.')){
+          matches = generateMatches(qualified);
+          localStorage.setItem('worldcup2026_16avos_matches', JSON.stringify(matches));
+          renderBracket();
+        }
+      }
+      
+      regenerateBracketBtn.addEventListener('click', regenerateBracket);
+      
+      // Controles de zoom - iniciando en 60%
+      currentZoom = 0.6;
+      
+      function applyZoom(zoom) {
+        currentZoom = Math.max(0.3, Math.min(1.2, zoom));
+        const bracket = document.querySelector('.tournament-bracket');
+        if (bracket) {
+          bracket.style.transform = `scale(${currentZoom})`;
+          bracket.style.transformOrigin = 'top center';
+        }
+        zoomResetBtn.textContent = `${Math.round(currentZoom * 100)}%`;
+      }
+
+      zoomInBtn.addEventListener('click', () => {
+        applyZoom(currentZoom + 0.1);
+      });
+
+      zoomOutBtn.addEventListener('click', () => {
+        applyZoom(currentZoom - 0.1);
+      });
+
+      zoomResetBtn.addEventListener('click', () => {
+        applyZoom(0.6); // Reset al 60%
+      });
+      
+      // Aplicar zoom inicial
+      setTimeout(() => applyZoom(0.6), 100);
+      
+      (function init(){
+        qualified = loadQualified();
+        if (!qualified) return;
+        
+      
+        const savedMatchesStr = localStorage.getItem('worldcup2026_16avos_matches');
+        if (savedMatchesStr){
+          const savedMatches = JSON.parse(savedMatchesStr);
+          // Validar que las llaves guardadas correspondan a los equipos clasificados actuales
+          if (validateMatches(savedMatches, qualified)){
+            matches = savedMatches;
+          } else {
+            // Si no coinciden, regenerar las llaves
+            console.log('Las llaves guardadas no coinciden con los equipos clasificados. Regenerando...');
+            matches = generateMatches(qualified);
+            localStorage.setItem('worldcup2026_16avos_matches', JSON.stringify(matches));
+          }
+        } else {
+          matches = generateMatches(qualified);
+          localStorage.setItem('worldcup2026_16avos_matches', JSON.stringify(matches));
+        }
+        
+        renderBracket();
+      })();
+
+    })();
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

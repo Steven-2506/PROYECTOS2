@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Campeón Mundial 2026 🏆</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body {
+      background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 50%, #0a0a0a 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .champion-container {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 20px 15px;
+      position: relative;
+    }
+
+    /* Efectos de fondo */
+    .champion-container::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: 
+        radial-gradient(circle at 20% 30%, rgba(255,215,0,0.15) 0%, transparent 50%),
+        radial-gradient(circle at 80% 70%, rgba(255,215,0,0.15) 0%, transparent 50%);
+      animation: pulse 4s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.5; }
+      50% { opacity: 1; }
+    }
+
+    /* Confeti animado */
+    .confetti {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      background: #ffd700;
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(100vh) rotate(360deg);
+      }
+    }
+
+    /* Título principal */
+    .champion-title {
+      font-size: 2.5rem;
+      font-weight: 900;
+      text-align: center;
+      background: linear-gradient(135deg, #ffd700, #ffed4e, #ffd700);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-shadow: 0 0 40px rgba(255,215,0,0.5);
+      margin-bottom: 10px;
+      animation: titleGlow 2s ease-in-out infinite;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    @keyframes titleGlow {
+      0%, 100% { 
+        filter: drop-shadow(0 0 20px rgba(255,215,0,0.6));
+      }
+      50% { 
+        filter: drop-shadow(0 0 40px rgba(255,215,0,1));
+      }
+    }
+
+    .champion-subtitle {
+      font-size: 1.1rem;
+      color: #ccc;
+      text-align: center;
+      margin-bottom: 25px;
+      animation: fadeIn 1s ease-in;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Card del campeón */
+    .champion-card {
+      background: linear-gradient(145deg, #1a1a1a, #2d2d2d);
+      border: 4px solid #ffd700;
+      border-radius: 20px;
+      padding: 30px 40px;
+      box-shadow: 
+        0 20px 60px rgba(255,215,0,0.4),
+        0 0 100px rgba(255,215,0,0.3),
+        inset 0 2px 20px rgba(255,255,255,0.1);
+      position: relative;
+      overflow: hidden;
+      animation: cardEntrance 1s ease-out;
+      max-width: 700px;
+      width: 100%;
+    }
+
+    @keyframes cardEntrance {
+      from {
+        opacity: 0;
+        transform: scale(0.8) translateY(50px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .champion-card::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(45deg, transparent, rgba(255,215,0,0.1), transparent);
+      animation: rotate 4s linear infinite;
+    }
+
+    @keyframes rotate {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Trofeo gigante */
+    .trophy-giant {
+      font-size: 5rem;
+      text-align: center;
+      margin-bottom: 15px;
+      animation: trophyBounce 2s ease-in-out infinite;
+      filter: drop-shadow(0 10px 30px rgba(255,215,0,0.8));
+      position: relative;
+      z-index: 1;
+    }
+
+    @keyframes trophyBounce {
+      0%, 100% { 
+        transform: translateY(0) scale(1) rotate(0deg);
+      }
+      25% { 
+        transform: translateY(-30px) scale(1.1) rotate(-5deg);
+      }
+      75% { 
+        transform: translateY(-30px) scale(1.1) rotate(5deg);
+      }
+    }
+
+    /* Bandera del campeón */
+    .champion-flag {
+      width: 220px;
+      height: 147px;
+      object-fit: cover;
+      border: 4px solid #ffd700;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+      margin: 15px auto;
+      display: block;
+      animation: flagWave 3s ease-in-out infinite;
+      position: relative;
+      z-index: 1;
+    }
+
+    @keyframes flagWave {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    /* Nombre del campeón */
+    .champion-name {
+      font-size: 2.8rem;
+      font-weight: 900;
+      text-align: center;
+      color: #ffd700;
+      text-shadow: 
+        0 0 20px rgba(255,215,0,0.8),
+        0 5px 15px rgba(0,0,0,0.8);
+      margin: 15px 0;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      animation: nameShine 2s ease-in-out infinite;
+      position: relative;
+      z-index: 1;
+    }
+
+    @keyframes nameShine {
+      0%, 100% { 
+        text-shadow: 
+          0 0 20px rgba(255,215,0,0.8),
+          0 5px 15px rgba(0,0,0,0.8);
+      }
+      50% { 
+        text-shadow: 
+          0 0 40px rgba(255,215,0,1),
+          0 5px 15px rgba(0,0,0,0.8),
+          0 0 60px rgba(255,215,0,0.6);
+      }
+    }
+
+    /* Mensaje de victoria */
+    .victory-message {
+      font-size: 1.2rem;
+      color: #fff;
+      text-align: center;
+      margin: 10px 0;
+      font-weight: 600;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Estrellas decorativas */
+    .stars {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      font-size: 2rem;
+      margin: 10px 0;
+      animation: starTwinkle 1.5s ease-in-out infinite;
+      position: relative;
+      z-index: 1;
+    }
+
+    @keyframes starTwinkle {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.7; transform: scale(1.2); }
+    }
+
+    /* Botones de acción */
+    .action-buttons {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      margin-top: 25px;
+      flex-wrap: wrap;
+      position: relative;
+      z-index: 1;
+    }
+
+    .btn-champion {
+      background: linear-gradient(135deg, #ffd700, #ffed4e);
+      color: #000;
+      border: none;
+      padding: 12px 30px;
+      font-size: 1rem;
+      font-weight: 700;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 10px 30px rgba(255,215,0,0.4);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+    }
+
+    .btn-champion:hover {
+      transform: translateY(-5px) scale(1.05);
+      box-shadow: 0 15px 40px rgba(255,215,0,0.6);
+    }
+
+    .btn-secondary-champion {
+      background: linear-gradient(135deg, #2d2d2d, #1a1a1a);
+      color: #ffd700;
+      border: 2px solid #ffd700;
+      padding: 12px 30px;
+      font-size: 1rem;
+      font-weight: 700;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+    }
+
+    .btn-secondary-champion:hover {
+      background: #ffd700;
+      color: #000;
+      transform: translateY(-5px) scale(1.05);
+    }
+
+    /* Fuegos artificiales */
+    .firework {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      animation: explode 1s ease-out infinite;
+    }
+
+    @keyframes explode {
+      0% {
+        transform: translate(0, 0);
+        opacity: 1;
+      }
+      100% {
+        transform: translate(var(--x), var(--y));
+        opacity: 0;
+      }
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .champion-title {
+        font-size: 1.8rem;
+        letter-spacing: 1px;
+      }
+      .champion-subtitle {
+        font-size: 0.95rem;
+      }
+      .champion-name {
+        font-size: 2rem;
+        letter-spacing: 2px;
+      }
+      .trophy-giant {
+        font-size: 4rem;
+      }
+      .champion-flag {
+        width: 180px;
+        height: 120px;
+      }
+      .champion-card {
+        padding: 25px 20px;
+      }
+      .victory-message {
+        font-size: 1rem;
+      }
+      .stars {
+        font-size: 1.5rem;
+      }
+      .btn-champion, .btn-secondary-champion {
+        padding: 10px 25px;
+        font-size: 0.9rem;
+      }
+    }
+  </style>
+</head>
+<body class="menu-body">
+  <header>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark px-4">
+      <a class="navbar-brand fw-bold text-warning" href="index.html">FIFA</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto me-3">
+          <li class="nav-item"><a class="nav-link" href="index.html">INICIO</a></li>
+          <li class="nav-item"><a class="nav-link" href="equipos.html">EQUIPOS</a></li>
+          <li class="nav-item"><a class="nav-link" href="estadios.html">ESTADIOS</a></li>
+          <li class="nav-item"><a class="nav-link" href="menu.html">MENÚ</a></li>
+        </ul>
+      </div>
+    </nav>
+  </header>
+
+  <div class="champion-container">
+    <!-- Confeti animado -->
+    <div id="confettiContainer"></div>
+
+    <h1 class="champion-title">🏆 CAMPEÓN MUNDIAL 2026 🏆</h1>
+    <p class="champion-subtitle">¡El mundo tiene un nuevo campeón!</p>
+
+    <div class="champion-card">
+      <div class="trophy-giant">🏆</div>
+      
+      <img id="championFlag" class="champion-flag" src="" alt="Bandera del Campeón" onerror="this.style.display='none'">
+      
+      <h2 id="championName" class="champion-name">CARGANDO...</h2>
+      
+      <p class="victory-message">¡Campeón de la Copa Mundial de la FIFA 2026!</p>
+
+      <div class="action-buttons">
+        <button class="btn-champion" onclick="window.location.href='16avos.html'">🔄 Ver Bracket</button>
+        <button class="btn-secondary-champion" onclick="window.location.href='index.html'">🏠 Inicio</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // Mapeo de países a rutas de imágenes locales (igual que en equipos.html)
+    const countryFlags = {
+      'Argentina': 'img/aregntina.webp',
+      'Estados Unidos': 'img/EstadosU.jpg',
+      'México': 'img/Mexico.jpg',
+      'Mexico': 'img/Mexico.jpg',
+      'Canadá': 'img/Canada.jpg',
+      'Canada': 'img/Canada.jpg',
+      'Costa Rica': 'img/CosaRica.jpg',
+      'Panamá': 'img/Panama.jpg',
+      'Panama': 'img/Panama.jpg',
+      'Brasil': 'img/Brasil.jpg',
+      'Colombia': 'img/Colombia.jpg',
+      'Uruguay': 'img/Uruguay.jpg',
+      'Ecuador': 'img/Ecuador.jpg',
+      'Paraguay': 'img/Paraguay.jpg',
+      'Francia': 'img/Francia.jpg',
+      'Alemania': 'img/Alemania.jpg',
+      'España': 'img/España.jpg',
+      'Espana': 'img/España.jpg',
+      'Portugal': 'img/Portugal.jpg',
+      'Italia': 'img/Italia.jpg',
+      'Inglaterra': 'img/Inglaterra.jpg',
+      'Países Bajos': 'img/Holanda.jpg',
+      'Paises Bajos': 'img/Holanda.jpg',
+      'Holanda': 'img/Holanda.jpg',
+      'Bélgica': 'img/Belgica.jpg',
+      'Belgica': 'img/Belgica.jpg',
+      'Croacia': 'img/Croacia.jpg',
+      'Suiza': 'img/Suiza.jpg',
+      'Polonia': 'img/Polonia.jpg',
+      'Suecia': 'img/Suecia.jpg',
+      'Marruecos': 'img/Marruecos.jpg',
+      'Senegal': 'img/Senegal.jpg',
+      'Nigeria': 'img/Nigeria.jpg',
+      'Egipto': 'img/Egipto.jpg',
+      'Ghana': 'img/Ghana.jpg',
+      'Túnez': 'img/Tunez.jpg',
+      'Tunez': 'img/Tunez.jpg',
+      'Sudáfrica': 'img/Sudafrica.jpg',
+      'Sudafrica': 'img/Sudafrica.jpg',
+      'Japón': 'img/Japon.jpg',
+      'Japon': 'img/Japon.jpg',
+      'Corea del Sur': 'img/CoredaSur.jpg',
+      'Australia': 'img/Australia.jpg',
+      'Irán': 'img/Iran.jpg',
+      'Iran': 'img/Iran.jpg',
+      'Arabia Saudita': 'img/Arabiasaudi.jpg',
+      'Qatar': 'img/Qatar.jpg',
+      'Nueva Zelanda': 'img/NuevaZelanda.jpg',
+      'Escocia': 'img/Escocia.jpg',
+      'Turquía': 'img/Turquia.jpg',
+      'Turquia': 'img/Turquia.jpg',
+      'Ucrania': 'img/Ucrania.jpg',
+      'Noruega': 'img/Noruega.jpg',
+      'Serbia': 'img/Serbia.jpg',
+      'Hungría': 'img/Hungria.jpg',
+      'Hungria': 'img/Hungria.jpg',
+      'República Checa': 'img/Republicacheca.jpg',
+      'Republica Checa': 'img/Republicacheca.jpg',
+      'Uzbekistán': 'img/Uzbekistan.jpg',
+      'Uzbekistan': 'img/Uzbekistan.jpg',
+      'Bolivia': 'img/Bolivia.jpg',
+      'Mali': 'img/Mali.jpg',
+      'Malí': 'img/Mali.jpg',
+      'China': 'img/China.jpg'
+    };
+
+    // Cargar el campeón desde localStorage
+    function loadChampion() {
+      console.log('Cargando campeón...');
+      
+      const championData = localStorage.getItem('worldcup2026_champion');
+      console.log('Datos del campeón en localStorage:', championData);
+      
+      if (championData) {
+        try {
+          const champion = JSON.parse(championData);
+          console.log('Campeón parseado:', champion);
+          displayChampion(champion.name);
+        } catch (e) {
+          console.error('Error al parsear JSON:', e);
+          // Intentar como string directo
+          displayChampion(championData.replace(/"/g, ''));
+        }
+      } else {
+        // Si no hay campeón, mostrar mensaje
+        document.getElementById('championName').textContent = 'NO DEFINIDO';
+        document.getElementById('championFlag').style.display = 'none';
+        document.querySelector('.victory-message').textContent = '¡Completa el torneo para conocer al campeón!';
+      }
+    }
+
+    function displayChampion(championName) {
+      console.log('Mostrando campeón:', championName);
+      
+      // Limpiar y normalizar el nombre
+      const cleanName = championName.trim().replace(/\s+/g, ' ');
+      console.log('Nombre limpio:', cleanName);
+      
+      document.getElementById('championName').textContent = cleanName;
+      
+      // Buscar bandera local (case-insensitive)
+      let flagPath = null;
+      
+      // Búsqueda exacta primero
+      if (countryFlags[cleanName]) {
+        flagPath = countryFlags[cleanName];
+      } else {
+        // Búsqueda case-insensitive
+        for (const [key, value] of Object.entries(countryFlags)) {
+          if (key.toLowerCase() === cleanName.toLowerCase()) {
+            flagPath = value;
+            break;
+          }
+        }
+      }
+      
+      console.log('Ruta de bandera encontrada:', flagPath);
+      
+      const flagElement = document.getElementById('championFlag');
+      
+      if (flagPath) {
+        flagElement.src = flagPath;
+        flagElement.alt = `Bandera de ${cleanName}`;
+        flagElement.style.display = 'block';
+        
+        // Manejo de error si la imagen no carga
+        flagElement.onerror = function() {
+          console.error('No se pudo cargar la imagen:', flagPath);
+          this.style.display = 'none';
+          
+          // Mostrar mensaje alternativo
+          const altMessage = document.createElement('div');
+          altMessage.textContent = '🏴';
+          altMessage.style.fontSize = '120px';
+          altMessage.style.textAlign = 'center';
+          altMessage.style.margin = '15px auto';
+          this.parentElement.insertBefore(altMessage, this.nextSibling);
+        };
+        
+        // Confirmar que la imagen se cargó correctamente
+        flagElement.onload = function() {
+          console.log('Bandera cargada correctamente:', flagPath);
+        };
+      } else {
+        flagElement.style.display = 'none';
+        console.warn(`No se encontró bandera para: ${cleanName}`);
+        console.log('Países disponibles:', Object.keys(countryFlags));
+      }
+    }
+
+    // Crear confeti
+    function createConfetti() {
+      const container = document.getElementById('confettiContainer');
+      const colors = ['#ffd700', '#ffed4e', '#fff', '#ff6b6b', '#4ecdc4'];
+      
+      for (let i = 0; i < 100; i++) {
+        const confetti = document.createElement('div');
+        confetti.className = 'confetti';
+        confetti.style.left = Math.random() * 100 + '%';
+        confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+        confetti.style.animationDelay = Math.random() * 3 + 's';
+        confetti.style.animationDuration = (Math.random() * 3 + 2) + 's';
+        container.appendChild(confetti);
+      }
+    }
+
+    // Crear fuegos artificiales
+    function createFireworks() {
+      setInterval(() => {
+        const firework = document.createElement('div');
+        firework.className = 'firework';
+        firework.style.left = Math.random() * 100 + '%';
+        firework.style.top = Math.random() * 100 + '%';
+        firework.style.background = '#ffd700';
+        firework.style.setProperty('--x', (Math.random() - 0.5) * 200 + 'px');
+        firework.style.setProperty('--y', (Math.random() - 0.5) * 200 + 'px');
+        document.querySelector('.champion-container').appendChild(firework);
+        
+        setTimeout(() => firework.remove(), 1000);
+      }, 300);
+    }
+
+    // Inicializar
+    window.addEventListener('DOMContentLoaded', () => {
+      loadChampion();
+      createConfetti();
+      createFireworks();
+    });
+  </script>
+</body>
+</html>

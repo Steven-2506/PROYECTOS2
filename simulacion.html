@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Simulación - Mundial 2026</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="menu-body">
+  <header>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark px-4">
+      <a class="navbar-brand fw-bold text-warning" href="index.html">FIFA</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto me-3">
+          <li class="nav-item"><a class="nav-link" href="index.html">INICIO</a></li>
+          <li class="nav-item"><a class="nav-link" href="equipos.html">EQUIPOS</a></li>
+          <li class="nav-item"><a class="nav-link" href="estadios.html">ESTADIOS</a></li>
+          <li class="nav-item"><a class="nav-link" href="menu.html">MENÚ</a></li>
+        </ul>
+      </div>
+    </nav>
+  </header>
+  <div class="sim-container">
+    <div class="sim-hero">
+      <div>
+        <h1>⚽ Generador de Grupos — Mundial 2026</h1>
+        <p>Los 48 equipos clasificados han sido organizados automáticamente en 12 grupos de 4 equipos cada uno.</p>
+      </div>
+      <div style="text-align:right;">
+        <div class="sim-controls">
+          <a href="menu.html" class="btn btn-secondary me-2">← Volver al Menú</a>
+          <button id="regenerateBtn" class="btn btn-warning me-2">🔄 Regenerar Grupos</button>
+          <button id="nextBtn" class="btn btn-success">Siguiente: Fase de Grupos →</button>
+        </div>
+      </div>
+    </div>
+
+
+    <div id="groupsContainer"></div>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-links">
+      <a href="#">Política de Privacidad</a>
+      <a href="#">Términos de Servicio</a>
+      <a href="#">Configuración de Cookies</a>
+    </div>
+    <p>&copy; 2025 - Todos los derechos reservados.</p>
+  </footer>
+
+  <script>
+    (function(){
+      const regenerateBtn = document.getElementById('regenerateBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const groupsContainer = document.getElementById('groupsContainer');
+      let currentTeams = [];
+      let currentGroups = [];
+
+      function sampleTeams48(){
+        return [
+"Argentina","Brasil","España","Francia","Inglaterra","Portugal","Alemania","Italia",
+"Uruguay","Colombia","México","Chile","Croacia","Países Bajos","Bélgica","Polonia",
+"Senegal","Camerún","Nigeria","Marruecos","Japón","Corea del Sur","Australia","Irán",
+"Estados Unidos","Canadá","Costa Rica","Panamá","Ecuador","Perú","Bolivia","Paraguay",
+"Arabia Saudita","Qatar","Ucrania","Rusia","Suiza","Austria","Suecia","Dinamarca",
+"Turquía","Grecia","Serbia","República Checa","Hungría","Noruega","Escocia","Gales"
+        ];
+      }
+
+      async function loadTeamsFromFile(){
+        try {
+          const res = await fetch('equipos.html');
+          if (!res.ok) throw new Error('fetch failed');
+          const txt = await res.text();
+          const parser = new DOMParser();
+          const doc = parser.parseFromString(txt, 'text/html');
+          const nodes = doc.querySelectorAll('.equipo-card h2');
+          const list = Array.from(nodes).map(n => n.textContent.trim()).filter(Boolean);
+          if (list.length) return list;
+        } catch(e){
+          console.warn('No se pudieron cargar equipos desde equipos.html', e);
+        }
+        return null;
+      }
+
+
+      function generateGroups(teams, n=12, size=4){
+        const list = teams.slice();
+        while(list.length < n*size) list.push('---');
+        if (list.length > n*size) list.length = n*size;
+        for (let i=list.length-1;i>0;i--){
+          const j = Math.floor(Math.random()*(i+1));
+          [list[i], list[j]] = [list[j], list[i]];
+        }
+        const groups = [];
+        for (let g=0; g<n; g++){
+          groups.push(list.slice(g*size, (g+1)*size));
+        }
+        return groups;
+      }
+
+      function renderGroups(groups){
+        currentGroups = groups; // guardar grupos actuales
+        const letters = 'ABCDEFGHIJKL';
+        let html = '<div class="group-grid">';
+        groups.forEach((g, idx) => {
+          html += '<div class="group-card">';
+          html += '<h4><span class="badge" style="background:transparent;color:#ffd84d;border:0; margin-right:8px;">' + (letters[idx] || idx+1) + '</span> Grupo ' + (letters[idx] || (idx+1)) + '</h4>';
+          html += '<ul class="team-list">';
+          g.forEach((team,i) => {
+            html += '<li class="team-item"><span class="badge">' + (i+1) + '</span><span>' + (team || '---') + '</span></li>';
+          });
+          html += '</ul>';
+          html += '</div>';
+        });
+        html += '</div>';
+        groupsContainer.innerHTML = html;
+        // scroll to results
+        groupsContainer.scrollIntoView({behavior:'smooth'});
+      }
+
+      // evento regenerar
+      regenerateBtn.addEventListener('click', ()=>{
+        if (currentTeams.length === 0){ 
+          alert('No hay equipos cargados.'); 
+          return; 
+        }
+        const groups = generateGroups(currentTeams,12,4);
+        renderGroups(groups);
+      });
+
+      // evento siguiente - guardar grupos y avanzar
+      nextBtn.addEventListener('click', ()=>{
+        if (currentGroups.length === 0){
+          alert('Primero debes generar los grupos.');
+          return;
+        }
+        // guardar grupos en localStorage
+        localStorage.setItem('worldcup2026_groups', JSON.stringify(currentGroups));
+        // redirigir a fase de grupos
+        window.location.href = 'fase-grupos.html';
+      });
+
+      // al cargar, autocargar equipos.html y generar automáticamente
+      (async function init(){
+        const list = await loadTeamsFromFile();
+        if (list && list.length){
+          currentTeams = list;
+          const groups = generateGroups(list,12,4);
+          renderGroups(groups);
+        } else {
+          // usar lista de ejemplo si no se pueden cargar
+          currentTeams = sampleTeams48();
+          const groups = generateGroups(currentTeams,12,4);
+          renderGroups(groups);
+          console.warn('Se usó lista de ejemplo porque no se pudieron cargar equipos desde equipos.html');
+        }
+      })();
+
+    })();
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

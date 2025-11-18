@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estadios - FIFA World Cup 26™</title>
+    <meta name="description" content="Explora los 16 estadios oficiales del Mundial FIFA 2026 en Canadá, México y Estados Unidos.">
+    <link rel="stylesheet" href="style.css">
+    
+    <style>
+      /* MEJORA OPERABLE: Estilos para navegación por teclado */
+      a:focus-visible, 
+      button:focus-visible {
+        outline: 3px solid #ffc107;
+        outline-offset: 3px;
+        box-shadow: 0 0 0 4px rgba(255, 193, 7, 0.3);
+      }
+      
+      .card:focus-within {
+        box-shadow: 0 0 0 4px rgba(255, 193, 7, 0.5);
+        transform: translateY(-5px);
+      }
+      
+      /* Skip to main content link */
+      .skip-link {
+        position: absolute;
+        top: -40px;
+        left: 0;
+        background: #ffc107;
+        color: #000;
+        padding: 8px 16px;
+        text-decoration: none;
+        font-weight: bold;
+        z-index: 9999;
+      }
+      
+      .skip-link:focus {
+        top: 0;
+      }
+    </style>
+</head>
+<body>
+
+<!-- MEJORA OPERABLE: Skip to main content -->
+<a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+
+<!-- MEJORA ROBUSTA: Header semántico con role banner -->
+<header role="banner">
+  <nav class="navbar" role="navigation" aria-label="Navegación principal">
+    <div class="logo" aria-label="FIFA World Cup 26 - Logo">FIFA World Cup 26</div>
+    <h1 class="logo">Estadios del Mundial 2026</h1>
+    <ul class="nav-links" role="menubar">
+      <li role="none"><a href="index.html" role="menuitem" tabindex="0">INICIO</a></li>
+      <li role="none"><a href="equipos.html" role="menuitem" tabindex="0">EQUIPOS</a></li>
+    </ul>
+  </nav>
+</header>
+
+<!-- MEJORA ROBUSTA: Main con id para skip link -->
+<main id="main-content" class="container" role="main">
+  <!-- MEJORA COMPRENSIBLE: Section con aria-label descriptivo -->
+  <section aria-label="Galería de estadios del Mundial 2026">
+    <div class="grid-cards" role="list">
+
+      <!-- MEJORA PERCEPTIBLE: Alt text descriptivo en todas las imágenes -->
+      <article class="card" role="listitem" tabindex="0">
+        <img src="img/BMo.field.jpg" 
+             alt="BMO Field Toronto - Estadio sede del Mundial 2026 con capacidad para 30,000 espectadores"
+             loading="lazy">
+        <h2>Toronto Stadium (BMO Field)</h2>
+        <p><strong>Ubicación:</strong> Toronto, Canadá</p>
+        <p><strong>Capacidad:</strong> 30,000 espectadores</p>
+      </article>
+
+      <article class="card" role="listitem" tabindex="0">
+        <img src="img/BCplace.jpg" 
+             alt="BC Place Vancouver - Estadio techado con techo retráctil, sede del Mundial 2026"
+             loading="lazy">
+        <h2>BC Place</h2>
+        <p><strong>Ubicación:</strong> Vancouver, Canadá</p>
+        <p><strong>Capacidad:</strong> 54,000 espectadores</p>
+      </article>
+
+      <article class="card" role="listitem" tabindex="0">
+        <img src="img/azteca.jpg" 
+             alt="Estadio Azteca - Icónico estadio mexicano que albergará su tercer Mundial FIFA"
+             loading="lazy">
+        <h2>Estadio Azteca</h2>
+        <p><strong>Ubicación:</strong> Ciudad de México, México</p>
+        <p><strong>Capacidad:</strong> 87,000 espectadores</p>
+      </article>
+
+      <article class="card" role="listitem" tabindex="0">
+        <img src="img/Akron.jpg" 
+             alt="Estadio Akron en Guadalajara, México, moderno estadio inaugurado en 2010"
+             loading="lazy">
+        <h2>Estadio Akron</h2>
+        <p><strong>Ubicación:</strong> Guadalajara, México</p>
+        <p><strong>Capacidad:</strong> 49,850 espectadores</p>
+      </article>
+
+      <article class="card" role="listitem" tabindex="0">
+        <img src="img/BBva.jpg" 
+             alt="Estadio BBVA en Monterrey, México, conocido como el Gigante de Acero"
+             loading="lazy">
+        <h2>Estadio BBVA</h2>
+        <p><strong>Ubicación:</strong> Monterrey, México</p>
+        <p><strong>Capacidad:</strong> 53,500 espectadores</p>
+      </article>
+
+      <article class="card" role="listitem" tabindex="0">
+        <img src="img/Arrow.jpg" 
+             alt="Arrowhead Stadium en Kansas City, uno de los estadios más ruidosos del mundo"
+             loading="lazy">
+        <h2>Arrowhead Stadium</h2>
+        <p><strong>Ubicación:</strong> Kansas City, Estados Unidos</p>
+        <p><strong>Capacidad:</strong> 76,416 espectadores</p>
+      </article>
+
+      <article class="card" role="listitem" tabindex="0">
+        <img src="img/Mercedez.jpg" 
+             alt="Mercedes-Benz Stadium en Atlanta, estadio futurista con techo retráctil tipo iris"
+             loading="lazy">
+        <h2>Mercedes-Benz Stadium</h2>
+        <p><strong>Ubicación:</strong> Atlanta, Estados Unidos</p>
+        <p><strong>Capacidad:</strong> 71,000 espectadores</p>
+      </article>
+
+      <article class="card" role="listitem" tabindex="0">
+        <img src="img/Gilette.jpg" 
+             alt="Gillette Stadium en Foxborough, Boston, hogar de los New England Patriots"
+             loading="lazy">
+        <h2>Gillette Stadium</h2>
+        <p><strong>Ubicación:</strong> Boston (Foxborough), Estados Unidos</p>
+        <p><strong>Capacidad:</strong> 65,878 espectadores</p>
+      </article>
+
+      <article class="card" role="listitem" tabindex="0">
+        <img src="img/Att.jpg" 
+             alt="AT&T Stadium en Arlington, Dallas, estadio con pantalla gigante más grande del mundo"
+             loading="lazy">
+        <h2>AT&T Stadium</h2>
+        <p><strong>Ubicación:</strong> Dallas (Arlington), Estados Unidos</p>
+        <p><strong>Capacidad:</strong> 80,000 espectadores</p>
+      </article>
+
+      <article class="card" role="listitem" tabindex="0">
+        <img src="img/Nrg.jpg" 
+             alt="NRG Stadium en Houston, primer estadio de la NFL con techo retráctil"
+             loading="lazy">
+        <h2>NRG Stadium</h2>
+        <p><strong>Ubicación:</strong> Houston, Estados Unidos</p>
+        <p><strong>Capacidad:</strong> 72,220 espectadores</p>
+      </article>
+
+      <article class="card" role="listitem" tabindex="0">
+        <img src="img/Sofi.jpg" 
+             alt="SoFi Stadium en Los Ángeles, el estadio más caro del mundo con diseño futurista"
+             loading="lazy">
+        <h2>SoFi Stadium</h2>
+        <p><strong>Ubicación:</strong> Los Ángeles, Estados Unidos</p>
+        <p><strong>Capacidad:</strong> 70,240 espectadores</p>
+      </article>
+
+      <article class="card" role="listitem" tabindex="0">
+        <img src="img/H.jpg" 
+             alt="Hard Rock Stadium en Miami, estadio renovado con techo parcial sobre las gradas"
+             loading="lazy">
+        <h2>Hard Rock Stadium</h2>
+        <p><strong>Ubicación:</strong> Miami, Estados Unidos</p>
+        <p><strong>Capacidad:</strong> 64,767 espectadores</p>
+      </article>
+
+      <article class="card" role="listitem" tabindex="0">
+        <img src="img/Metlife.jpg" 
+             alt="MetLife Stadium en Nueva York/New Jersey, estadio compartido por dos equipos NFL"
+             loading="lazy">
+        <h2>MetLife Stadium</h2>
+        <p><strong>Ubicación:</strong> New York / New Jersey, Estados Unidos</p>
+        <p><strong>Capacidad:</strong> 82,500 espectadores</p>
+      </article>
+
+      <article class="card" role="listitem" tabindex="0">
+        <img src="img/Lincoln.jpg" 
+             alt="Lincoln Financial Field en Philadelphia, estadio con excelente vista desde cualquier asiento"
+             loading="lazy">
+        <h2>Lincoln Financial Field</h2>
+        <p><strong>Ubicación:</strong> Philadelphia, Estados Unidos</p>
+        <p><strong>Capacidad:</strong> 69,796 espectadores</p>
+      </article>
+
+      <article class="card" role="listitem" tabindex="0">
+        <img src="img/Levis.jpg" 
+             alt="Levi's Stadium en Santa Clara, Bay Area, estadio sustentable con paneles solares"
+             loading="lazy">
+        <h2>Levi's Stadium</h2>
+        <p><strong>Ubicación:</strong> Santa Clara (Bay Area), Estados Unidos</p>
+        <p><strong>Capacidad:</strong> 68,500 espectadores</p>
+      </article>
+
+      <article class="card" role="listitem" tabindex="0">
+        <img src="img/Lumen.jpg" 
+             alt="Lumen Field en Seattle, famoso por ser uno de los estadios más ruidosos"
+             loading="lazy">
+        <h2>Lumen Field</h2>
+        <p><strong>Ubicación:</strong> Seattle, Estados Unidos</p>
+        <p><strong>Capacidad:</strong> 69,000 espectadores</p>
+      </article>
+
+    </div>
+  </section>
+</main>
+
+<!-- MEJORA ROBUSTA: Footer con role contentinfo -->
+<footer class="footer" role="contentinfo">
+  <nav class="footer-links" aria-label="Enlaces legales">
+    <a href="#" tabindex="0">Política de Privacidad</a>
+    <a href="#" tabindex="0">Términos de Servicio</a>
+    <a href="#" tabindex="0">Configuración de Cookies</a>
+  </nav>
+  <p>&copy; 2025 FIFA - Todos los derechos reservados.</p>
+</footer>
+
+</body>
+</html>

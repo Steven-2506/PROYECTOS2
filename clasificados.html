@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clasificados - Mundial 2026</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  
+</head>
+<body class="menu-body">
+  <header>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark px-4">
+      <a class="navbar-brand fw-bold text-warning" href="index.html">FIFA</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto me-3">
+          <li class="nav-item"><a class="nav-link" href="index.html">INICIO</a></li>
+          <li class="nav-item"><a class="nav-link" href="equipos.html">EQUIPOS</a></li>
+          <li class="nav-item"><a class="nav-link" href="estadios.html">ESTADIOS</a></li>
+          <li class="nav-item"><a class="nav-link" href="menu.html">MENÚ</a></li>
+        </ul>
+      </div>
+    </nav>
+  </header>
+
+  <div class="sim-container">
+    <div class="qualified-hero">
+      <h1>🏆 ¡Equipos Clasificados!</h1>
+      <p>Estos son los equipos que avanzaron de la fase de grupos</p>
+      <div class="qualified-count" id="totalCount">0 Equipos Clasificados</div>
+    </div>
+
+    <div class="controls-section">
+      <div>
+        <a href="fase-grupos.html" class="btn btn-secondary">← Volver a Fase de Grupos</a>
+      </div>
+      <div>
+        <button id="nextPhaseBtn" class="btn btn-success">Siguiente →</button>
+      </div>
+    </div>
+
+    <div id="qualifiedContainer"></div>
+
+    <div class="stats-table">
+      <h3>📊 Estadísticas de Clasificación</h3>
+      <div class="stats-grid">
+        <div class="stat-item">
+          <div class="stat-value" id="firstPlaceCount">0</div>
+          <div class="stat-label">Primeros Lugares</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value" id="secondPlaceCount">0</div>
+          <div class="stat-label">Segundos Lugares</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value" id="thirdPlaceCount">0</div>
+          <div class="stat-label">Mejores Terceros</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value" id="totalTeamsCount">0</div>
+          <div class="stat-label">Total Clasificados</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-links">
+      <a href="#">Política de Privacidad</a>
+      <a href="#">Términos de Servicio</a>
+      <a href="#">Configuración de Cookies</a>
+    </div>
+    <p>&copy; 2025 - Todos los derechos reservados.</p>
+  </footer>
+
+  <script>
+    (function(){
+      const qualifiedContainer = document.getElementById('qualifiedContainer');
+      const nextPhaseBtn = document.getElementById('nextPhaseBtn');
+      let qualified = [];
+
+      
+      function loadQualified(){
+        const stored = localStorage.getItem('worldcup2026_qualified');
+        if (!stored){
+          alert('No se encontraron equipos clasificados. Redirigiendo...');
+          window.location.href = 'fase-grupos.html';
+          return null;
+        }
+        return JSON.parse(stored);
+      }
+
+      
+      function renderQualified(){
+        
+        const firstPlace = qualified.filter(t => t.position === 1);
+        const secondPlace = qualified.filter(t => t.position === 2);
+        const thirdPlace = qualified.filter(t => t.position === 3);
+
+        let html = '';
+
+        
+        if (firstPlace.length > 0){
+          html += '<div class="category-section">';
+          html += '<div class="category-title">';
+          html += '<span>🥇 Primeros Lugares</span>';
+          html += `<span class="category-count">${firstPlace.length} equipos</span>`;
+          html += '</div>';
+          html += '<div class="teams-grid">';
+          
+          firstPlace.forEach((team, idx) => {
+            html += '<div class="team-card first-place">';
+            html += '<div class="position-badge first">1°</div>';
+            html += '<div class="team-info">';
+            html += `<div class="team-name">${team.team}</div>`;
+            html += `<span class="team-group">Grupo ${team.group}</span>`;
+            html += '</div>';
+            html += '</div>';
+          });
+          
+          html += '</div>';
+          html += '</div>';
+        }
+
+      
+        if (secondPlace.length > 0){
+          html += '<div class="category-section">';
+          html += '<div class="category-title">';
+          html += '<span>🥈 Segundos Lugares</span>';
+          html += `<span class="category-count">${secondPlace.length} equipos</span>`;
+          html += '</div>';
+          html += '<div class="teams-grid">';
+          
+          secondPlace.forEach((team, idx) => {
+            html += '<div class="team-card second-place">';
+            html += '<div class="position-badge second">2°</div>';
+            html += '<div class="team-info">';
+            html += `<div class="team-name">${team.team}</div>`;
+            html += `<span class="team-group">Grupo ${team.group}</span>`;
+            html += '</div>';
+            html += '</div>';
+          });
+          
+          html += '</div>';
+          html += '</div>';
+        }
+
+        
+        if (thirdPlace.length > 0){
+          html += '<div class="category-section">';
+          html += '<div class="category-title">';
+          html += '<span>🥉 Mejores Terceros Lugares</span>';
+          html += `<span class="category-count">${thirdPlace.length} equipos</span>`;
+          html += '</div>';
+          html += '<div class="teams-grid">';
+          
+          thirdPlace.forEach((team, idx) => {
+            html += '<div class="team-card third-place">';
+            html += '<div class="position-badge third">3°</div>';
+            html += '<div class="team-info">';
+            html += `<div class="team-name">${team.team}</div>`;
+            html += `<span class="team-group">Grupo ${team.group}</span>`;
+            html += '</div>';
+            html += '</div>';
+          });
+          
+          html += '</div>';
+          html += '</div>';
+        }
+
+        qualifiedContainer.innerHTML = html;
+
+        
+        document.getElementById('totalCount').textContent = `${qualified.length} Equipos Clasificados`;
+        document.getElementById('firstPlaceCount').textContent = firstPlace.length;
+        document.getElementById('secondPlaceCount').textContent = secondPlace.length;
+        document.getElementById('thirdPlaceCount').textContent = thirdPlace.length;
+        document.getElementById('totalTeamsCount').textContent = qualified.length;
+      }
+
+      
+      nextPhaseBtn.addEventListener('click', ()=>{
+        window.location.href = '16avos.html';
+      });
+
+     
+      (function init(){
+        qualified = loadQualified();
+        if (!qualified) return;
+        
+        renderQualified();
+      })();
+
+    })();
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
